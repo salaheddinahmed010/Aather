@@ -1,0 +1,59 @@
+/*
+ادمج الكتل التالية داخل match /databases/{database}/documents في قواعد Firestore الحالية.
+لا تستبدل ملف القواعد كله؛ اترك قواعد users/attempts الحالية كما هي.
+
+ضع الدالتين داخل match /databases/{database}/documents:
+function signedIn() {
+  return request.auth != null;
+}
+function isAtharAdmin() {
+  return signedIn()
+    && request.auth.token.email == "salaheddinahmed010@gmail.com"
+    && request.auth.token.email_verified == true;
+}
+function isWinner(contestId) {
+  return signedIn()
+    && exists(/databases/$(database)/documents/contests/$(contestId))
+    && get(/databases/$(database)/documents/contests/$(contestId)).data.winnerId == request.auth.uid;
+}
+
+ثم أضف هذه match blocks بجوار قواعد collections الأخرى:
+*/
+match /contests/{contestId} {
+  allow read: if signedIn();
+  allow create, update, delete: if isAtharAdmin();
+
+  match /entries/{entryId} {
+    allow read: if signedIn();
+    allow create, update: if signedIn() && request.auth.uid == entryId;
+    allow create, update, delete: if isAtharAdmin();
+  }
+}
+
+match /payout_requests/{requestId} {
+  allow read: if isAtharAdmin()
+    || (signedIn() && resource.data.userId == request.auth.uid);
+
+  allow create: if signedIn()
+    && request.resource.data.userId == request.auth.uid
+    && isWinner(request.resource.data.contestId)
+    && request.resource.data.status == "pending";
+
+  allow update: if isAtharAdmin()
+    || (signedIn()
+      && resource.data.userId == request.auth.uid
+      && resource.data.status == "rejected"
+      && request.resource.data.userId == request.auth.uid
+      && request.resource.data.contestId == resource.data.contestId);
+
+  allow delete: if isAtharAdmin();
+}
+
+match /donations/{donationId} {
+  allow read: if isAtharAdmin()
+    || (signedIn() && resource.data.status == "verified");
+  allow create: if signedIn()
+    && request.resource.data.userId == request.auth.uid
+    && request.resource.data.status == "pending";
+  allow update, delete: if isAtharAdmin();
+}

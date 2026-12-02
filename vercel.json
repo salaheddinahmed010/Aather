@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/Control", "destination": "/index.html" },
+    { "source": "/Control/", "destination": "/index.html" },
+    { "source": "/Winner", "destination": "/index.html" },
+    { "source": "/Winner/", "destination": "/index.html" }
+  ]
+}
