@@ -75,6 +75,12 @@ html.gold{--bg:#f7f0da;--card:#fffaea;--ink:#3a2c0a;--mut:#7d6a38;--g:#a8791c;--
 .gold .btn-g{box-shadow:0 6px 0 #7a5610,0 12px 20px rgba(168,121,28,.3)}.gold .btn-g:active{box-shadow:0 2px 0 #7a5610}.gold header{background:rgba(247,240,218,.92)}
 .gold .lw{background:radial-gradient(circle at 50% 38%,#f6e7b4 0,#f7f0da 55%,#ecdcaa 100%)}.gold .seal{filter:drop-shadow(0 30px 24px rgba(138,100,20,.45)) drop-shadow(0 0 34px rgba(217,180,74,.65))}
 .gold .r2{border-color:#d4ae4f}.gold .mc{box-shadow:0 30px 60px rgba(0,0,0,.35),0 0 0 3px #d4ae4f}.gold .opt{box-shadow:0 4px 0 #e6d6a2}.gold .bar{background:#eadcab}
+.card input,.card select,#control input{font:600 .95rem Cairo;padding:10px 12px;border-radius:12px;border:2px solid #e5dfcf;background:var(--bg);color:var(--ink);margin:4px;max-width:100%}
+.cc{text-align:right}.cc h2{color:var(--g)}.prize{display:inline-block;background:var(--gold);color:#fff;border-radius:99px;padding:3px 14px;font-weight:800;font-size:.85rem}
+.seg{display:flex;gap:4px;background:var(--tint);border-radius:14px;padding:4px;margin:8px 0 12px}.seg a{flex:1;text-align:center;padding:8px;border-radius:11px;font-weight:700;color:var(--mut);cursor:pointer;font-size:.85rem}.seg a.on{background:var(--card);color:var(--g);box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.lb{display:grid;gap:8px;text-align:right}.lr{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:10px 12px;box-shadow:0 3px 0 #ddd5c0;transition:transform .2s}.lr:hover{transform:translateZ(14px) translateY(-2px)}.lr.me{outline:2px solid var(--gold);background:var(--tint)}.lr .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--card);flex:none;font-size:1.1rem}
+.lr.g1 .n{background:linear-gradient(135deg,#f9e08a,#c9a13b);box-shadow:0 0 0 3px rgba(242,211,107,.45)}.lr.g2 .n{background:linear-gradient(135deg,#f1f3f4,#a9b0b5);box-shadow:0 0 0 3px rgba(169,176,181,.45)}.lr.g3 .n{background:linear-gradient(135deg,#efc29a,#b87333);box-shadow:0 0 0 3px rgba(184,115,51,.4)}
+#contest h3,#control h3{color:var(--g);margin-bottom:6px}#control .card{text-align:right}
 </style></head><body>
 <header><div class="logo"><img id="hl" alt="" height="46">آثر</div><button class="btn btn-out" id="out" hidden>تسجيل الخروج</button></header>
 <main>
@@ -87,17 +93,20 @@ html.gold{--bg:#f7f0da;--card:#fffaea;--ink:#3a2c0a;--mut:#7d6a38;--g:#a8791c;--
 <section class="view" id="friday"><div class="card tilt"><div class="clock3d" id="fc"></div><h1 class="gold">أسئلة الجمعة الذهبية</h1><p id="fm"></p><button class="btn btn-gold" id="sf">ابدأ اختبار الجمعة</button></div></section>
 <section class="view" id="quiz"><div class="card tilt" id="qc"></div></section>
 <section class="view" id="res"><div class="card" id="rc"></div></section>
+<section class="view" id="contest"></section>
+<section class="view" id="control"></section>
 <section class="view" id="certs"><h2 style="margin-bottom:12px">شهاداتي</h2><div id="cl"></div></section>
 </main>
 <div id="tt" hidden></div>
 <div id="md" hidden><div class="mc"><div class="mi">🕌</div><h2>انتظر إلى يوم الجمعة</h2><p>أحيانا الله وإياكم</p><button class="btn btn-gold" id="mx">حاضر</button></div></div>
 <nav id="nav" hidden><a data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>الرئيسية</a>
+<a data-v="contest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>المسابقة</a>
 <a data-v="certs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg>شهاداتي</a>
 <a data-v="friday" id="fn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>الجمعة الذهبية</a></nav>
 <script src="logo.js"></script><script src="certs.js"></script><script src="certgen.js"></script>
 <script>
 /* ===== ضع إعدادات Firebase هنا (Authentication: Google + Firestore) ===== */
-const CFG={apiKey:"AIzaSyCd1p0OcxexJs2tRGFw9ZxqrtNK0tXn5yM",authDomain:"aather-4b2d9.firebaseapp.com",projectId:"aather-4b2d9",storageBucket:"aather-4b2d9.firebasestorage.app",messagingSenderId:"835131639030",appId:"1:835131639030:web:9ea0f807064388d8d8d8d7"};
+const CFG={apiKey:"AIzaSyBWFwygJebdiT6IJ9bdeyDzlYT-uFCqlm0",authDomain:"aather-c069b.firebaseapp.com",projectId:"aather-c069b",storageBucket:"aather-c069b.firebasestorage.app",messagingSenderId:"252185515270",appId:"1:252185515270:web:61979f12e5e2419c90fa87"};
 const DEMO=CFG.apiKey.startsWith("YOUR"),TZ="Africa/Cairo",SECS=30,PASS=.5;
 const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 let user,db,qz,N=20,Q={};
@@ -111,8 +120,8 @@ addEventListener("unhandledrejection",e=>toast("حدث خطأ: "+((e.reason&&(e.
 const DBERR=e=>toast("تعذّر الاتصال بقاعدة البيانات ("+(e.code||e.message)+") — أنشئ Firestore والصق القواعد.");
 const S={async get(id){if(!DEMO)try{const d=await col().doc(id).get();if(d.exists)return d.data()}catch(e){DBERR(e)}return LJ(id)},
 async set(id,v){localStorage[L(id)]=JSON.stringify(v);if(!DEMO)try{await col().doc(id).set(v)}catch(e){DBERR(e)}},
-async list(){let r=[];if(!DEMO)try{r=(await col().get()).docs.map(d=>d.data())}catch(e){DBERR(e)}Object.keys(localStorage).filter(k=>k.startsWith("a:"+user.uid)).forEach(k=>{const v=JSON.parse(localStorage[k]);if(!r.some(x=>x.type===v.type&&x.date===v.date))r.push(v)});return r}};
-function show(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id===v));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));scrollTo(0,0);if(v==="home")home();if(v==="friday")fri();if(v==="certs")certs()}
+async list(){let r=[];if(!DEMO)try{r=(await col().get()).docs.map(d=>d.data())}catch(e){DBERR(e)}Object.keys(localStorage).filter(k=>k.startsWith("a:"+user.uid)).forEach(k=>{const v=JSON.parse(localStorage[k]);if(!r.some(x=>x.type===v.type&&x.date===v.date&&x.cid===v.cid))r.push(v)});return r}};
+function show(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id===v));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));scrollTo(0,0);if(v==="home")home();if(v==="friday")fri();if(v==="certs")certs();if(v==="contest")window.contestView()}
 document.querySelectorAll("#nav a").forEach(a=>a.onclick=()=>{if(qz&&qz.live)return;if(a.dataset.v==="friday"&&!isFri())return $("#md").hidden=false;show(a.dataset.v)});$("#mx").onclick=()=>$("#md").hidden=true;
 async function home(){$("#hi").textContent="أهلًا، "+user.displayName.split(" ")[0];const d=await S.get("daily-"+dkey());$("#sd").disabled=!!d;$("#dn").textContent=d?(d.passed?"أتممت اختبار اليوم ونلت شهادتك ✓ — عُد غدًا":"أتممت اختبار اليوم — عُد غدًا بإذن الله"):""}
 async function fri(){const open=isFri(),d=await S.get("friday-"+dkey());$("#fn").classList.toggle("lock",!open);$("#sf").hidden=!open||!!d;$("#fm").textContent=open?(d?"أتممت اختبار هذه الجمعة — بارك الله فيك":"الاختبار مفتوح الآن حتى منتصف الليل (بتوقيت القاهرة). 10 أسئلة عن فضل الجمعة."):"الاختبار يُفتح يوم الجمعة فقط، من 12 صباحًا حتى 12 منتصف الليل (بتوقيت القاهرة)."}
@@ -125,16 +134,16 @@ function ask(){const q=qz.qs[qz.i];qz.t=SECS;qz.lock=false;const C=2*Math.PI*28;
  $("#qc").innerHTML=`<div class="qtop"><span class="tag">${q.c}</span><span>${qz.i+1} / ${N}</span><div class="timer"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="#e5dfcf" stroke-width="5"/><circle id="ring" cx="32" cy="32" r="28" fill="none" stroke="var(--g)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 1s linear"/></svg><b id="tn">${SECS}</b></div></div><div class="bar"><i style="width:${qz.i/N*100}%"></i></div><div class="q">${q.q}</div>${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}`;
  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.i));
  clearInterval(qz.h);qz.h=setInterval(()=>{qz.t--;$("#tn").textContent=qz.t;$("#ring").style.strokeDashoffset=C*(1-qz.t/SECS);$("#tn").style.color=qz.t<=8?"#b85c55":"";if(qz.t<=0)pick(-1)},1000)}
-function pick(i){if(qz.lock)return;qz.lock=true;clearInterval(qz.h);const q=qz.qs[qz.i],bs=document.querySelectorAll(".opt");bs[q.a].classList.add("ok");if(i>=0&&i!==q.a)bs[i].classList.add("bad");if(i===q.a)qz.score++;
+function pick(i){if(qz.lock)return;qz.lock=true;clearInterval(qz.h);const q=qz.qs[qz.i],bs=document.querySelectorAll(".opt");bs[q.a].classList.add("ok");if(i>=0&&i!==q.a)bs[i].classList.add("bad");if(i===q.a){qz.score++;qz.pts=(qz.pts||0)+qz.t}(qz.ans=qz.ans||[]).push(i);
  setTimeout(()=>{++qz.i<N?ask():finish()},1000)}
-async function finish(){qz.live=false;const d=now(),pct=Math.round(qz.score/N*100),passed=qz.score/N>=PASS;
+async function finish(){if(qz.type==="contest")return window.contestFinish();qz.live=false;const d=now(),pct=Math.round(qz.score/N*100),passed=qz.score/N>=PASS;
  const rec={type:qz.type,date:dkey(),score:qz.score,total:N,pct,passed,name:user.displayName,dateStr:d.toLocaleDateString("ar-EG",{timeZone:TZ,weekday:"long",year:"numeric",month:"long",day:"numeric"}),timeStr:d.toLocaleTimeString("ar-EG",{timeZone:TZ,hour:"2-digit",minute:"2-digit"})};
- await S.set(qz.type+"-"+rec.date,rec);show("res");
+ await S.set(qz.type+"-"+rec.date,rec);if(qz.type==="friday")await window.addFridayPts(rec.date,qz.score,qz.pts).catch(DBERR);show("res");
  $("#rc").innerHTML=`<div class="big">${qz.score} / ${N}</div><p>نسبة النجاح ${pct}%</p>`+(passed?`<h2>🎉 مبارك! اجتزت الاختبار</h2><div class="cert"><img id="ci"></div><button class="btn btn-g" id="dl">حفظ الشهادة PNG</button>`:`<h2>لم تبلغ 50% هذه المرة</h2><p>حاول غدًا بإذن الله، العلم يُبنى يومًا بيوم.</p>`)+`<p style="margin-top:14px"><button class="btn btn-g" onclick="show('home')">الرئيسية</button></p>`;
  if(passed){const u=await makeCert(rec);$("#ci").src=u;$("#dl").onclick=()=>dl(u,rec)}}
 function dl(u,r){const a=document.createElement("a");a.href=u;a.download=`athar-${r.type}-${r.date}.png`;a.click()}
 async function certs(){const l=(await S.list()).filter(r=>r.passed).sort((a,b)=>b.date.localeCompare(a.date));const box=$("#cl");box.innerHTML=l.length?"":`<div class="card"><p>لا شهادات بعد. أتمم اختبار اليوم بنسبة 50% أو أكثر لتُنشأ شهادتك تلقائيًا.</p></div>`;
- for(const r of l){const c=document.createElement("div");c.className="card cert tilt";c.innerHTML=`<b>${r.type==="friday"?"شهادة الجمعة الذهبية":"شهادة التحدي اليومي"}</b><br><small>${esc(r.dateStr)}</small><img>`;box.append(c);const u=await makeCert(r);c.querySelector("img").src=u;c.querySelector("img").onclick=()=>dl(u,r)}}
+ for(const r of l){if(r.type==="contest")r.rank=await contestRank(r).catch(()=>r.rank);const c=document.createElement("div");c.className="card cert tilt";c.innerHTML=`<b>${r.type==="friday"?"شهادة الجمعة الذهبية":r.type==="contest"?"شهادة المسابقة "+KIND[r.kind]:"شهادة التحدي اليومي"}</b><br><small>${esc(r.dateStr)}</small><img>`;box.append(c);const u=await makeCert(r);c.querySelector("img").src=u;c.querySelector("img").onclick=()=>dl(u,r)}}
 /* تأثير ثلاثي الأبعاد عند تحريك المؤشر */
 document.addEventListener("pointermove",e=>{const c=e.target.closest(".tilt");document.querySelectorAll(".tilt").forEach(t=>{if(t!==c)t.style.transform=""});if(!c)return;const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*8}deg)`});
 const EV=[["آية","﴿إِنَّا نَحْنُ نُحْيِي الْمَوْتَىٰ وَنَكْتُبُ مَا قَدَّمُوا وَآثَارَهُمْ﴾","سورة يس: 12"],["حديث","«إذا مات ابن آدم انقطع عمله إلا من ثلاث: صدقة جارية، أو علم يُنتفع به، أو ولد صالح يدعو له»","رواه مسلم"],["آية","﴿وَاجْعَل لِّي لِسَانَ صِدْقٍ فِي الْآخِرِينَ﴾","سورة الشعراء: 84"],["حديث","«من دعا إلى هدى كان له من الأجر مثل أجور من تبعه لا ينقص ذلك من أجورهم شيئًا»","رواه مسلم"],["آية","﴿فَأَمَّا الزَّبَدُ فَيَذْهَبُ جُفَاءً وَأَمَّا مَا يَنفَعُ النَّاسَ فَيَمْكُثُ فِي الْأَرْضِ﴾","سورة الرعد: 17"],["حديث","«من سنّ في الإسلام سنّة حسنة فله أجرها وأجر من عمل بها بعده من غير أن ينقص من أجورهم شيء»","رواه مسلم"],["آية","﴿وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ﴾","سورة المائدة: 2"],["حديث","«أحبّ الناس إلى الله أنفعهم للناس»","رواه الطبراني وحسّنه الألباني"],["حديث","«بلّغوا عني ولو آية»","رواه البخاري"],["حديث","«إن قامت الساعة وفي يد أحدكم فسيلة، فإن استطاع ألّا تقوم حتى يغرسها فليغرسها»","رواه أحمد وصححه الألباني"]];
@@ -143,7 +152,8 @@ $("#ev").innerHTML=EV.map(e=>`<div class="e tilt"><span class="k">${e[0]}</span>
 function theme(){const f=isFri();document.documentElement.classList.toggle("gold",f);$("#hl").src=f?LOGO_GOLD:LOGO;$("#ls").src=f?LOGO_GOLD:LOGO_LOGIN}theme();setInterval(theme,60000);
 for(let i=0;i<22;i++){const p=document.createElement("i");p.style.cssText=`left:${Math.random()*100}%;animation-delay:${-Math.random()*12}s;animation-duration:${9+Math.random()*8}s;width:${3+Math.random()*5}px;height:${3+Math.random()*5}px`;$("#stars").append(p)}
 $("#lw").addEventListener("pointermove",e=>{const r=innerWidth/2,h=innerHeight/2;$("#scene").style.transform=`rotateY(${(e.clientX-r)/r*18}deg) rotateX(${-(e.clientY-h)/h*12}deg)`});
-function signed(u){document.body.classList.toggle("lg",!u);user=u;$("#out").hidden=$("#nav").hidden=!u;if(u)show("home");else show("login")}
+function signed(u){document.body.classList.toggle("lg",!u);user=u;$("#out").hidden=$("#nav").hidden=!u;if(u){show("home");window.ctlRoute&&ctlRoute()}else show("login")}
 if(DEMO){$("#demo").hidden=false;$("#gin").onclick=()=>{const n=prompt("اسمك (تجريبي):");if(n)signed({uid:"demo",displayName:n})};$("#out").onclick=()=>signed(null);show("login")}
-else{firebase.initializeApp(CFG);db=firebase.firestore();const A=firebase.auth();$("#gin").onclick=()=>A.signInWithPopup(new firebase.auth.GoogleAuthProvider());$("#out").onclick=()=>A.signOut();A.onAuthStateChanged(u=>signed(u&&{uid:u.uid,displayName:u.displayName||"طالب علم"}))}
-</script></body></html>
+else{firebase.initializeApp(CFG);db=firebase.firestore();const A=firebase.auth();$("#gin").onclick=()=>A.signInWithPopup(new firebase.auth.GoogleAuthProvider());$("#out").onclick=()=>A.signOut();A.onAuthStateChanged(u=>signed(u&&{uid:u.uid,displayName:u.displayName||"طالب علم",email:u.email}))}
+</script>
+<script src="contest.js"></script></body></html>

@@ -6,7 +6,7 @@ window.makeCert = async function (c) {
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d"); g.drawImage(img, 0, 0);
   g.direction = "rtl"; g.textBaseline = "middle";
-  if (c.type === "daily") { const p = g.getImageData(400 * k, 478 * k, 1, 1).data; g.fillStyle = `rgb(${p[0]},${p[1]},${p[2]})`; g.fillRect(420 * k, 452 * k, 540 * k, 54 * k); } /* تغطية سطر النتيجة المكتوب مثالًا */
+  if (c.type === "daily" || c.type === "contest") { const p = g.getImageData(400 * k, 478 * k, 1, 1).data; g.fillStyle = `rgb(${p[0]},${p[1]},${p[2]})`; g.fillRect(420 * k, 452 * k, 540 * k, 54 * k); if (c.type === "contest") g.fillRect(385 * k, 350 * k, 606 * k, 64 * k); } /* تغطية سطر النتيجة المكتوب مثالًا */
   const fri = c.type === "friday", ink = fri ? "#5a3d00" : "#1f4d3a";
   const pct = Math.round(c.score / c.total * 100);
   const t = (s, x, y, size, col, al) => { g.font = `700 ${size * k}px Cairo`; g.fillStyle = col; g.textAlign = al || "center"; g.fillText(s, x * W, y * H); };
@@ -16,6 +16,11 @@ window.makeCert = async function (c) {
   t(c.name, ...P.name, 46, ink);
   t(`${c.dateStr} — ${c.timeStr}`, ...P.date, 25, ink, "right");
   if (fri) t(`النتيجة: ${c.score} / ${c.total}  ·  نسبة النجاح: ${pct}%`, ...P.res, 30, ink);
+  else if (c.type === "contest") {
+    t(`قد شارك في مسابقة آثر ${c.kind === "monthly" ? "الشهرية" : "الأسبوعية"}`, .5, .478, 30, ink);
+    t(`وحلّ في المركز ${c.rank} بلوحة الشرف`, .5, .52, 26, "#a67c1f");
+    t(`النتيجة: ${c.score} / ${c.total}  ·  النقاط: ${c.points}`, ...P.res, 32, ink); t(`${pct}%`, ...P.pct, 30, "#a67c1f", "right");
+  }
   else { t(`النتيجة: ${c.score} / ${c.total}`, ...P.res, 34, ink); t(`${pct}%`, ...P.pct, 30, "#a67c1f", "right"); }
   return cv.toDataURL("image/png");
 };
