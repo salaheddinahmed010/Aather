@@ -83,10 +83,18 @@ window.winnerView=async function(){
  }catch(e){DBERR(e);el.innerHTML='<div class="card"><p>تعذّر تحميل بيانات الفوز. حاول مرة أخرى.</p></div>'}
 };
 async function sendWinnerClaim(cid,amount){
- const address=$("#wa-"+cid).value.trim(),walletType=$("#wt-"+cid).value,walletNumber=$("#wn-"+cid).value.trim();
+ const address=$("#wa-"+cid)?.value.trim()||"",walletType=$("#wt-"+cid)?.value||"",walletNumber=$("#wn-"+cid)?.value.trim()||"";
  if(address.length<5)return toast("اكتب عنوانًا واضحًا لاستلام الجائزة");
+ if(!WAL.includes(walletType))return toast("اختر طريقة استلام صحيحة");
  if(!/^01[0125]\d{8}$/.test(walletNumber))return toast("اكتب رقم محفظة مصري صحيحًا من 11 رقمًا");
- try{await PO().doc(cid+"_"+user.uid).set({userId:user.uid,userName:user.displayName||"الفائز",contestId:cid,address,walletType,walletNumber,amount,status:"pending",createdAt:Date.now()});toast("تم إرسال بياناتك للإدارة بنجاح");winnerView()}catch(e){DBERR(e)}
+ const btn=document.querySelector(`[data-send-claim="${cid}"]`);if(btn){btn.disabled=true;btn.textContent="جارٍ إرسال البيانات…"}
+ try{
+  const contest=await CT(cid).get();
+  if(!contest.exists||contest.data().winnerId!==user.uid)throw new Error("هذا الحساب غير مسجل كفائز في هذه المسابقة.");
+  const payload={userId:user.uid,userName:user.displayName||contest.data().winnerName||"الفائز",contestId:cid,address,walletType,walletNumber,amount:Number(amount)||Number(contest.data().prizeAmount)||0,status:"pending",createdAt:Date.now(),updatedAt:Date.now()};
+  await PO().doc(cid+"_"+user.uid).set(payload);
+  toast("تم حفظ بياناتك في قاعدة البيانات وإرسالها للإدارة بنجاح");await winnerView();
+ }catch(e){if(btn){btn.disabled=false;btn.textContent="إرسال بيانات استلام الجائزة"}console.error("Winner payout save failed:",e);toast("لم يتم حفظ البيانات: "+(e.code==="permission-denied"?"صلاحيات Firestore تمنع الإرسال. راجع قواعد payout_requests وcontests.":(e.message||"خطأ غير معروف")));}
 }
 
 /* ===== لوحة التحكم السرية: الرابط /Control ===== */
@@ -129,11 +137,12 @@ function ctl(){ctlU.forEach(f=>f());ctlU=[];ctlE&&ctlE();ctlFirst=1;try{Notifica
    document.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>EN(p.id).doc(b.dataset.sv).update((v=>({points:v,cpts:v-(l.find(x=>x.id===b.dataset.sv).fpts||0)}))(+document.querySelector(`[data-p="${b.dataset.sv}"]`).value)).then(()=>toast("تم تعديل النقاط")).catch(DBERR));
    document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>confirm("حذف هذا المتسابق؟")&&EN(p.id).doc(b.dataset.rm).delete().catch(DBERR))},DBERR)}
  sel();
- ctlU.push(PO().orderBy("createdAt","desc").onSnapshot(s=>{if(!ctlFirst)s.docChanges().forEach(c=>c.type==="added"&&notify("طلب جائزة جديد من "+c.doc.data().userName));ctlFirst=0;
+ ctlU.push(PO().onSnapshot(s=>{if(!ctlFirst)s.docChanges().forEach(c=>c.type==="added"&&notify("طلب جائزة جديد من "+(c.doc.data().userName||"فائز")));ctlFirst=0;
   const st={pending:"قيد المراجعة",paid:"تم التحويل",rejected:"مرفوض"};
-  $("#cpo").innerHTML=s.docs.length?s.docs.map(d=>{const r=d.data();return`<div class="lr" style="flex-wrap:wrap"><b style="flex:1">${esc(r.userName||"")} — ${+r.amount} ج<br><small>${esc(r.address||"")}</small><br><small dir="ltr">${esc(r.walletType)} · ${esc(r.walletNumber)}</small><br><small>${esc(r.contestId)}</small></b><span class="tag">${st[r.status]||""}</span>${r.status==="pending"?`<input data-m="${d.id}" value="تم تحويل الجائزة، بارك الله فيك" style="flex:1 1 100%"><button class="btn btn-g" data-pd="${d.id}">تم التحويل</button><button class="btn btn-out" data-rj="${d.id}">رفض</button>`:""}</div>`}).join(""):"<small>لا طلبات</small>";
-  const up=(id,st)=>PO().doc(id).update({status:st,adminMessage:document.querySelector(`[data-m="${id}"]`).value.slice(0,200),paidAt:Date.now()}).catch(DBERR);
-  document.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>up(b.dataset.pd,"paid"));document.querySelectorAll("[data-rj]").forEach(b=>b.onclick=()=>up(b.dataset.rj,"rejected"))},DBERR));
+  const docs=[...s.docs].sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  $("#cpo").innerHTML=docs.length?docs.map(d=>{const r=d.data();return`<div class="lr" style="flex-wrap:wrap"><b style="flex:1">${esc(r.userName||"")} — ${+r.amount} ج<br><small>${esc(r.address||"")}</small><br><small dir="ltr">${esc(r.walletType||"")} · ${esc(r.walletNumber||"")}</small><br><small>${esc(r.contestId||"")}</small></b><span class="tag">${st[r.status]||""}</span>${r.status==="pending"?`<input data-m="${d.id}" value="تم تحويل الجائزة، بارك الله فيك" style="flex:1 1 100%"><button class="btn btn-g" data-pd="${d.id}">تم التحويل</button><button class="btn btn-out" data-rj="${d.id}">رفض</button>`:""}</div>`}).join(""):"<small>لا توجد طلبات استلام جوائز حتى الآن</small>";
+  const up=(id,status)=>{const msg=document.querySelector(`[data-m="${id}"]`)?.value||"";PO().doc(id).update({status,adminMessage:msg.slice(0,200),paidAt:Date.now()}).catch(DBERR)};
+  document.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>up(b.dataset.pd,"paid"));document.querySelectorAll("[data-rj]").forEach(b=>b.onclick=()=>up(b.dataset.rj,"rejected"))},e=>{$("#cpo").innerHTML='<small>تعذّر تحميل طلبات الجوائز: '+esc(e.message||"تحقق من صلاحيات Firestore")+'</small>';DBERR(e)}));
  ctlU.push(db.collection("donations").orderBy("ts","desc").onSnapshot(s=>{$("#cdo").innerHTML=s.docs.length?s.docs.map(d=>{const r=d.data();return`<div class="lr"><b style="flex:1">${esc(r.donorName||"")} — ${+r.amount} ج<br><small dir="ltr">${esc(r.transactionRef||"")}</small></b>${r.status==="pending"?`<button class="btn btn-g" data-vf="${d.id}">تأكيد</button>`:`<span class="tag">مؤكَّد</span>`}<button class="btn btn-out" data-dd="${d.id}">حذف</button></div>`}).join(""):"<small>لا دعم مسجّل</small>";
   document.querySelectorAll("[data-vf]").forEach(b=>b.onclick=()=>db.collection("donations").doc(b.dataset.vf).update({status:"verified"}).catch(DBERR));
   document.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>confirm("حذف؟")&&db.collection("donations").doc(b.dataset.dd).delete().catch(DBERR))},DBERR))}
